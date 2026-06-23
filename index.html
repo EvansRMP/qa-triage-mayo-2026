@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte de Triage — Bugs Mayo 2026 (ampliado)</title>
+<style>
+  :root{
+    --bg:#0f1115;--panel:#161a22;--panel2:#1c212c;--border:#2a313d;
+    --text:#e6e9ef;--muted:#9aa4b2;--accent:#6ea8fe;
+    --crit:#ff4d6d;--high:#ff9f43;--med:#ffd166;--low:#4dd4ac;--na:#7d8694;--sf:#c08bff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:26px 32px 16px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#171c26,#0f1115)}
+  h1{margin:0 0 6px;font-size:23px}
+  .sub{color:var(--muted);font-size:13.5px;max-width:1100px}
+  .wrap{max-width:1500px;margin:0 auto;padding:0 24px 60px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:22px 0}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .card .n{font-size:27px;font-weight:700}
+  .card .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .card.c-crit .n{color:var(--crit)}.card.c-high .n{color:var(--high)}
+  .card.c-med .n{color:var(--med)}.card.c-low .n{color:var(--low)}.card.c-sf .n{color:var(--sf)}
+  section{margin-top:32px}
+  h2{font-size:18px;border-left:3px solid var(--accent);padding-left:10px;margin:0 0 12px}
+  .controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:16px 0;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:6;border-bottom:1px solid var(--border)}
+  input[type=search],select{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 11px;font-size:13.5px}
+  input[type=search]{min-width:220px;flex:1}
+  .chip{cursor:pointer;user-select:none;border:1px solid var(--border);background:var(--panel2);color:var(--muted);border-radius:20px;padding:5px 12px;font-size:12.5px}
+  .chip.on{background:var(--accent);color:#0b1220;border-color:var(--accent);font-weight:600}
+  .chip.sf.on{background:var(--sf);border-color:var(--sf)}
+  .tablewrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--panel);min-width:1180px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{background:var(--panel2);color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:60px;z-index:5}
+  tr.main{cursor:pointer}
+  tr.main:hover td{background:#1a1f29}
+  tr.sfrow td:first-child{box-shadow:inset 3px 0 0 var(--sf)}
+  .key{font-weight:700;white-space:nowrap}
+  .key a{color:var(--accent);text-decoration:none}
+  .key a:hover{text-decoration:underline}
+  .sev{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+  .sev.Critical{background:rgba(255,77,109,.15);color:var(--crit);border:1px solid var(--crit)}
+  .sev.High{background:rgba(255,159,67,.13);color:var(--high);border:1px solid var(--high)}
+  .sev.Medium{background:rgba(255,209,102,.12);color:var(--med);border:1px solid var(--med)}
+  .sev.Low{background:rgba(77,212,172,.12);color:var(--low);border:1px solid var(--low)}
+  .conf{font-size:10.5px;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--border)}
+  .conf.alta{color:var(--low)}.conf.media{color:var(--med)}.conf.baja{color:var(--high)}
+  .repo{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#a9c7ff;display:block}
+  .pkg{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+  .sha{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#ffd9a0}
+  .dev{display:block;font-size:11px;color:#cdd6e2;margin-top:1px}
+  .date{color:var(--muted);font-size:11px}
+  .src{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:5px;margin-top:3px}
+  .src.sf{background:rgba(192,139,255,.15);border:1px solid var(--sf);color:var(--sf)}
+  .src.jira{background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
+  .gap{color:var(--sf);font-size:10px;display:block;margin-top:2px;font-weight:600}
+  .nf{color:var(--na);font-style:italic}
+  .det{background:#11151c}
+  .det td{padding:12px 16px}
+  .det .next{color:#cfe3ff}
+  .det b{color:var(--muted);font-weight:600}
+  .flag{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:5px;margin-left:5px;vertical-align:middle}
+  .flag.open{background:rgba(255,77,109,.12);border:1px solid var(--crit);color:var(--crit)}
+  .flag.fix{background:rgba(77,212,172,.12);border:1px solid var(--low);color:var(--low)}
+  .clusters{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:13px}
+  .cl{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px}
+  .cl h3{margin:0 0 7px;font-size:14px}
+  .cl p{margin:0;color:var(--muted);font-size:12.5px}
+  .cl .meta{margin-top:8px;font-size:11.5px}
+  .cl .meta .sha{color:#ffd9a0}
+  .tag{font-size:10.5px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:2px 6px;color:#cdd6e2;display:inline-block;margin:3px 3px 0 0}
+  .note{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px 18px;color:var(--muted);font-size:13px}
+  .note ul{margin:6px 0 0;padding-left:18px}.note li{margin:4px 0}
+  .warn{background:rgba(192,139,255,.07);border:1px solid var(--sf);border-radius:10px;padding:12px 16px;font-size:12.5px;color:#e0ccff;margin:14px 0}
+  .legend{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:28px;border-top:1px solid var(--border);margin-top:36px}
+  .hidden{display:none}
+  .count{color:var(--muted);font-size:12.5px;margin-left:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reporte de Triage de Incidentes — Bugs de Mayo 2026 <span style="font-size:13px;color:var(--muted)">· público (redactado)</span></h1>
+  <div class="sub">64 bugs · 7 proyectos · Enriquecido con <b>fecha de reporte (Case SF vs Jira)</b>, <b>commit de introducción + dev</b> (git blame), <b>release/tag + paquete</b> (git tag --contains) y <b>fix + autor</b>. Fuentes: Jira · org de soporte <b>veevart-prod</b> (fecha de Case) · 10 repos clonados (blame/tags reales) + GitHub API. Generado 2026-06-23. <b>Versión pública redactada:</b> sin números de Case, sin nombres de desarrolladores y sin detalle explotable de vulnerabilidades. La autoría se muestra anonimizada.</div>
+</header>
+<div class="wrap">
+
+  <div class="cards">
+    <div class="card"><div class="n">64</div><div class="l">Bugs totales</div></div>
+    <div class="card c-crit"><div class="n">3</div><div class="l">Crítica</div></div>
+    <div class="card c-high"><div class="n">24</div><div class="l">High</div></div>
+    <div class="card c-sf"><div class="n">4</div><div class="l">Fecha real de Case SF</div></div>
+    <div class="card c-high"><div class="n">14</div><div class="l">Sin resolver / abiertos</div></div>
+    <div class="card c-low"><div class="n">37</div><div class="l">Release "Not found"*</div></div>
+  </div>
+
+  <div class="warn">📌 <b>Hallazgo clave — fecha de reporte:</b> 4 bugs nacen de un Case de Salesforce y su fecha real es <b>mucho anterior</b> a la del issue de Jira:
+    <b>NOXSCRUM-1085</b> Caso de soporte SF = <b>2025-08-06</b> (≈9 meses antes; aún "Under Code Review") ·
+    <b>SH-812</b> Caso de soporte SF = <b>2025-09-25</b> (≈8 meses) ·
+    <b>REN-496</b> Caso de soporte SF = <b>2025-10-08</b> (≈7 meses; Jira "Rechazado" pese a tener fix) ·
+    <b>PP-1233</b> Caso de soporte SF = <b>2026-04-27</b>. Los otros 60 son hallazgos internos QA/dev → fecha de Jira.
+    <span class="legend">* "Not found" = el commit no está contenido en ningún tag estable (fix en branch sin merge, deploy por <code>main</code>, o repos sin tags como MigrationToolETL/VeevartAnalytics).</span>
+  </div>
+
+  <section>
+    <h2>Tablero de bugs — clic en una fila para ver la verificación siguiente</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Buscar por clave, repo, dev, commit…">
+      <span class="chip on" data-proj="all">Todos</span>
+      <span class="chip" data-proj="SH">Shop</span>
+      <span class="chip" data-proj="REN">Events</span>
+      <span class="chip" data-proj="PP">Payments</span>
+      <span class="chip" data-proj="FR">Fundraising</span>
+      <span class="chip" data-proj="IM">Analytics/Migr</span>
+      <span class="chip" data-proj="NOXSCRUM">Ticketing</span>
+      <span class="chip" data-proj="TAMERS">DevOps</span>
+      <select id="sev"><option value="all">Toda severidad</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <span class="chip sf" data-only="sf">Solo Case SF</span>
+      <span class="chip" data-only="open">Solo sin resolver</span>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr>
+        <th>Clave</th><th>Reportado</th><th>Sev</th><th>Repo · paquete</th>
+        <th>Introducido (commit · fecha · dev)</th><th>Fix (ref · autor)</th><th>Release / tag</th><th>Conf</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Clústeres de introducción (una causa raíz, varios bugs)</h2>
+    <div class="clusters">
+      <div class="cl"><h3>Shop ICH / MWAC — AuctiferaDX</h3>
+        <p>Feature de Item Cost History (SH-347). Las semillas de costo $0 corrompieron COGS y dispararon todo el clúster. Variantes (rel/8.277) reportadas como <b>aún no en prod</b>.</p>
+        <div class="meta">Origen: <span class="sha">dd607924</span> · 2026-03-24 · dev (anónimo) · 1ª versión v8.239 · fixes en rel/8.277–8.283</div>
+        <div><span class="tag">SH-868</span><span class="tag">SH-863</span><span class="tag">SH-857</span><span class="tag">SH-819</span><span class="tag">SH-818</span><span class="tag">SH-814</span><span class="tag">SH-813</span><span class="tag">SH-801</span></div></div>
+      <div class="cl"><h3>Analytics KPI foundation — VeevartAnalytics</h3>
+        <p>El "restore KPI automation foundation" (IM-507) sembró: campo Total deprecado (797), default USD (728), base __createdDate (686) y forma ResultPath:$ del Map (766). Sin tags → deploy por main.</p>
+        <div class="meta">Origen: <span class="sha">2f52caa3</span> · 2026-04-29 · dev (anónimo)</div>
+        <div><span class="tag">IM-797</span><span class="tag">IM-766</span><span class="tag">IM-728</span><span class="tag">IM-686</span></div></div>
+      <div class="cl"><h3>Galas registration/skip — OnlineAppFrontend</h3>
+        <p>Flujo de skip-registration / Policies & Disclaimers. Tres bugs sin resolver del mismo región de feature (acople con Policies, confirmación en blanco, bypass de validación).</p>
+        <div class="meta">Origen: <span class="sha">605d92f6</span> · 2026-03-04 · dev (anónimo)</div>
+        <div><span class="tag">NOXSCRUM-1105</span><span class="tag">NOXSCRUM-1079</span><span class="tag">NOXSCRUM-1078</span></div></div>
+      <div class="cl"><h3>Cash-journal contable — AccountingReportingBridge</h3>
+        <p>Linaje PP-982 (routing multi-driver). El fix de cargos no cubrió reembolsos (1398). Servicio npm con tags 0.0.x = fixVersions "Accounting 1.3.1".</p>
+        <div class="meta">Origen: <span class="sha">9ed85ab</span> · 2026-05-01 · dev (anónimo) · fix en tag 0.0.3</div>
+        <div><span class="tag">PP-1398</span><span class="tag">PP-1233</span><span class="tag">PP-1292</span></div></div>
+      <div class="cl"><h3>deployment-boundary-resolver — VeevartMultiActions</h3>
+        <p>Dos bugs de tracking de Jira-keys en releases; misma área, fixes consecutivos (v1.7.1 / v1.7.2). Autoría DevOps esperada.</p>
+        <div class="meta">Intro: <span class="sha">01e8ba10</span> (717) / <span class="sha">1720da3</span> (719) · dev (anónimo)</div>
+        <div><span class="tag">TAMERS-717</span><span class="tag">TAMERS-719</span></div></div>
+      <div class="cl"><h3>Defectos latentes de larga data (Apex)</h3>
+        <p>Líneas que existen desde hace años y solo ahora se exponen (concurrencia, edge cases). Antigüedad ≠ culpa: son ausencias de guard originales.</p>
+        <div class="meta">NOX-1085 <span class="sha">998fc06b</span> 2019 · SH-799 <span class="sha">59d20eb6</span> 2018 · SH-812/854 <span class="sha">0e96bcac</span> 2019 · FR-1340 <span class="sha">64704f30</span> 2021</div>
+        <div><span class="tag">NOXSCRUM-1085</span><span class="tag">SH-799</span><span class="tag">SH-812</span><span class="tag">SH-854</span><span class="tag">FR-1340</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Notas y advertencias</h2>
+    <div class="note"><ul>
+      <li><b>Autoría = metadata, no culpa.</b> Los clústeres ICH (dev (anónimo)), Analytics (dev (anónimo)) y Galas (dev (anónimo)) son <i>features grandes</i> cuyos edge-cases afloraron en el rollout; los defectos latentes (2018–2021) son ausencias de guard originales expuestas por concurrencia/datos nuevos.</li>
+      <li><b>Correcciones de repo</b> respecto a la corrida previa: <b>PP-1314</b> vive en OnlineAppFrontend (formatters USD del events-wizard), no VeevartPayments; <b>PP-1149</b> se arregló en NFPFundraising (no AuctiferaDX); <b>NOXSCRUM-1086</b> está en NFPFundraising (la clase salió de AuctiferaDX en 2023).</li>
+      <li><b>Release "Not found"</b> es frecuente y legítimo: MigrationToolETL y VeevartAnalytics no usan tags (deploy por main); varios fixes (SH-801/851/807, REN-510/511/495/496, NOXSCRUM 1098) viven en branches/main sin tag estable. Se reporta el branch/PR en vez de inferir release por fecha de merge.</li>
+      <li><b>Contradicciones a reconciliar:</b> <b>PP-1233</b> Jira "Done" pero sin commit que lo referencie (¿resuelto por PP-1398?); <b>PP-1292</b> fixVersion "Payments 1.4.0" vs tag real 0.0.2; <b>REN-496</b> Jira "Rechazado" pero con fix de idempotencia construido; <b>FR-1411</b> AC pide us-east-1 hardcoded pero el fix usa región configurable.</li>
+      <li><b>Datos vía API:</b> los clones son blobless; cuando <code>git blame</code> local no pudo traer blobs históricos (algunos AuctiferaDX/OnlineAppFrontend/POS), la introducción se resolvió con GitHub GraphQL blame autenticado. SH-807/808/799/831 quedaron a nivel de archivo (confianza menor).</li>
+      <li><b>IM-774 revisado:</b> NO es duplicación SQL; la causa real es un trigger de AuctiferaDX (RentalEventManageResources) creando Rental_Resources__c sin External ID. En espera de decisión de producto. <b>SH-834</b>: la fecha de batch corrupto operativa es 2026-05-11 (no 05-07 del título).</li>
+    </ul></div>
+  </section>
+
+</div>
+<footer>Incident Triage Agent (modo batch profundo) · Severidades sugeridas, sujetas a validación QA · Fecha de Case desde veevart-prod · Autoría como metadata, no culpa · Claves enlazan a Jira</footer>
+
+<script>
+const DATA = [
+// SH
+{p:"SH",k:"SH-875",rep:"2026-05-30",src:"Jira",sev:"High",repo:"VeevartFrontend",pkg:"web app (sin tag)",intro:"—",introD:"",by:"Desconocido",fix:"PR #128/#177",fixBy:"dev (anónimo)",rel:"Not found (main 06-02/11)",conf:"media",open:0,next:"Blame al draft-schema del wizard de Descuentos (specificAllowedDates ISO vs YYYY-MM-DD) para fechar la introducción."},
+{p:"SH",k:"SH-868",rep:"2026-05-27",src:"Jira",sev:"High",repo:"AuctiferaDX",pkg:"Auctifera 2GP · rel/8.283",intro:"dd607924",introD:"2026-03-24",by:"dev (anónimo)",fix:"PR #2418 (5f499d3)",fixBy:"dev (anónimo)",rel:"rel/8.283",conf:"alta",open:0,next:"Causa raíz = baseline WAC-recalc del feature ICH SH-347 (ItemCostHistoryService, 2026-03-24). Confirmar dilución por orden $0."},
+{p:"SH",k:"SH-863",rep:"2026-05-25",src:"Jira",sev:"Medium",repo:"AuctiferaDX (datos)",pkg:"N/A (remediación datos)",intro:"dd607924",introD:"2026-03-24",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (data-only)",conf:"media",open:1,next:"Sin fix de código — cerrado porque el script correctivo (familia SH-868/857) lo cubre. Corrupción del mismo feature ICH."},
+{p:"SH",k:"SH-857",rep:"2026-05-22",src:"Jira",sev:"High",repo:"AuctiferaDX (batch/datos)",pkg:"N/A (backfill)",intro:"dd607924",introD:"2026-03-24",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin iniciar)",conf:"media",open:1,next:"Batch de remediación aún no construido. Corrupción sembrada por rollout ICH abril (SH-347); algoritmo arreglado por SH-815. Alcance: ítems padre."},
+{p:"SH",k:"SH-854",rep:"2026-05-21",src:"Jira",sev:"Medium",repo:"AuctiferaDX",pkg:"Not found (sin release)",intro:"0e96bcac",introD:"2019-11-01",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin iniciar)",conf:"media",open:1,next:"Falta guard Qty<=0 en InventoryAdjustmentTriggerHandler (archivo original de 2019, nunca se agregó). Hallado en UAT de SH-812."},
+{p:"SH",k:"SH-851",rep:"2026-05-21",src:"Jira",sev:"Medium",repo:"POS",pkg:"POS v2.20.x (tag v2.20.1)",intro:"9f162e02",introD:"2020-02-25",by:"dev (anónimo)",fix:"PR #619 (025a1101)",fixBy:"dev (anónimo)",rel:"Not found (solo branch)",conf:"alta",open:0,next:"Split-rounding en SaleItem.swift (taxAmount) confirmado por blame a 2020. Fix en curso; pendiente Fix 3 (afterTaxDiscountModel)."},
+{p:"SH",k:"SH-834",rep:"2026-05-14",src:"Jira",sev:"Medium",repo:"AuctiferaDX",pkg:"N/A (restore datos)",intro:"—",introD:"",by:"Desconocido",fix:"Anon Apex (script)",fixBy:"dev (anónimo)",rel:"N/A (data fix)",conf:"media",open:0,next:"Gap de fecha: el script restaura Refund_Date=2026-05-11 (fecha real del batch), no 05-07 del título. Batch 'Shopify refund status update' puso today() sin condición; commit introductor no localizado."},
+{p:"SH",k:"SH-831",rep:"2026-05-14",src:"Jira",sev:"High",repo:"museum-kiosk/AuctiferaDX",pkg:"Not found (repo no clonado)",intro:"—",introD:"",by:"Desconocido",fix:"Finalizada (sin commit en clone)",fixBy:"",rel:"Not found",conf:"baja",open:0,next:"Vulnerabilidad de seguridad (XSS) en un campo de configuración. Detalle técnico en Jira (redactado en versión pública)."},
+{p:"SH",k:"SH-819",rep:"2026-05-08",src:"Jira",sev:"Medium",repo:"AuctiferaDX",pkg:"Auctifera 2GP · rel/8.277",intro:"dd607924",introD:"2026-03-24",by:"dev (anónimo)",fix:"PR #2389 (SH-689)",fixBy:"equipo SH-689",rel:"rel/8.277",conf:"alta",open:0,next:"Puntero ICH no avanzado, arreglado en umbrella variant-MWAC SH-689. Origen feature SH-347."},
+{p:"SH",k:"SH-818",rep:"2026-05-08",src:"Jira",sev:"Medium",repo:"AuctiferaDX",pkg:"Auctifera 2GP · rel/8.277",intro:"dd607924",introD:"2026-03-24",by:"dev (anónimo)",fix:"PR #2429 (SH-689)",fixBy:"equipo SH-689",rel:"rel/8.277",conf:"alta",open:0,next:"MWAC obsoleto entre reabastecimientos. OJO: un revert/re-apply (9319fd72 revierte 77aa6a42) — verificar lógica final."},
+{p:"SH",k:"SH-814",rep:"2026-05-08",src:"Jira",sev:"High",repo:"AuctiferaDX",pkg:"Auctifera 2GP · rel/8.277",intro:"dd607924",introD:"2026-03-24",by:"dev (anónimo)",fix:"PR #2389 (SH-689)",fixBy:"equipo SH-689",rel:"rel/8.277",conf:"alta",open:0,next:"Propagación de Item_Cost al padre, arreglada en SH-689 (excluir variantes deshabilitadas del rollup). QA vio fix no visible inicialmente (comment 22413)."},
+{p:"SH",k:"SH-813",rep:"2026-05-08",src:"Jira",sev:"Medium",repo:"AuctiferaDX",pkg:"Auctifera 2GP · rel/8.277",intro:"dd607924",introD:"2026-03-24",by:"dev (anónimo)",fix:"PR #2386 (SH-689)",fixBy:"equipo SH-689",rel:"rel/8.277",conf:"media",open:0,next:"Variante nueva con costo en blanco, seed desde órdenes históricas. SH-857 dice que variant MWAC (rel/8.277) no estaba en prod aún."},
+{p:"SH",k:"SH-812",rep:"2025-09-25",src:"SF (caso interno)",sev:"High",repo:"AuctiferaDX",pkg:"Auctifera 2GP · rel/8.277",intro:"0e96bcac",introD:"2019-11-01",by:"dev (anónimo)",fix:"PR #2380 (a44e92f)",fixBy:"dev (anónimo)",rel:"rel/8.277",conf:"alta",open:0,gap:"Case 8 meses antes que Jira",next:"Fecha de reporte = SF Caso de soporte SF (2025-09-25), 8 meses antes que Jira. ItemPerLocationException no capturada en beforeInsert; handler de 2019. Cliente: 97 fallos en Data Loader prod."},
+{p:"SH",k:"SH-808",rep:"2026-05-07",src:"Jira",sev:"Medium",repo:"AuctiferaDX",pkg:"Not found (sin release)",intro:"—",introD:"",by:"Desconocido",fix:"—",fixBy:"",rel:"Not found (sin iniciar)",conf:"baja",open:1,next:"UX sin resolver: falta validación de variante pre-submit en ReplenishmentOrderWizardController.js. Blame requiere fetch de blobs/GitHub."},
+{p:"SH",k:"SH-807",rep:"2026-05-07",src:"Jira",sev:"Medium",repo:"POS",pkg:"POS v2.20.x (fix sin tag)",intro:"—",introD:"",by:"Desconocido",fix:"PR #624 (c9f1e741)",fixBy:"dev (anónimo)",rel:"Not found (branch; In QA Review)",conf:"media",open:0,next:"Fix en ShopOptionsView.swift (ocultar valores de opción renombrados sin variante). Blame bloqueado por auth de blobs promisor."},
+{p:"SH",k:"SH-801",rep:"2026-05-05",src:"Jira",sev:"Medium",repo:"AuctiferaDX",pkg:"Not found (branch, sin merge)",intro:"dd607924",introD:"2026-03-24",by:"dev (anónimo)",fix:"PR #2394 (59bcfe44)",fixBy:"dev (anónimo)",rel:"Not found (sin merge)",conf:"media",open:0,next:"Fix lee Shop_Settings__c en vez del flag deprecado POS_Settings__c. Verificar estado de merge."},
+{p:"SH",k:"SH-799",rep:"2026-05-04",src:"Jira",sev:"Medium",repo:"AuctiferaDX",pkg:"Not found (sin fix)",intro:"59d20eb6",introD:"2018-08-09",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin iniciar)",conf:"baja",open:1,next:"POSServicePayment.postPOSPurchase lanza si falta Shopify Variant ID (L34); clase de 2018. Reintentos se agotan en silencio — considerar High (pérdida silenciosa de orden). (orden redactada)."},
+// REN
+{p:"REN",k:"REN-511",rep:"2026-05-28",src:"Jira",sev:"High",repo:"OnlineAppFrontend (Calendar)",pkg:"@nx monorepo (sin tag calendario)",intro:"c4ebc030",introD:"2026-05-25",by:"dev (anónimo)",fix:"branch REN-511 (ab9d1ece…)",fixBy:"dev (anónimo)",rel:"Not found (branch sin merge)",conf:"media",open:0,next:"Filtros de estado/tipo (c4ebc030, REN-259) sobre-filtran todos los tipos. Verificar merge a main antes de release."},
+{p:"REN",k:"REN-510",rep:"2026-05-28",src:"Jira",sev:"High",repo:"OnlineAppFrontend (Calendar)",pkg:"@nx monorepo",intro:"e75659e1",introD:"2026-05-25",by:"dev (anónimo)",fix:"branch REN-511 (049b494d…)",fixBy:"dev (anónimo)",rel:"Not found (branch)",conf:"media",open:0,next:"Calendar-freeze por scroll-lock de HeroUI Tabs no limpiado al cerrar modal; cards de grupo abrían el modal editable. Verificar branch→main."},
+{p:"REN",k:"REN-506",rep:"2026-05-22",src:"Jira",sev:"High",repo:"OnlineAppFrontend + SF",pkg:"@nx monorepo",intro:"e75659e1",introD:"2026-05-25",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin fix)",conf:"baja",open:1,next:"Sin fix. Duplicado-al-asignar-ubicación se solapa con el dedup de REN-510 (9fea3814). End Date faltante y cards sin ubicación necesitan validación SF."},
+{p:"REN",k:"REN-502",rep:"2026-05-14",src:"Jira",sev:"Medium",repo:"VeevartOnlineApps (Forms)",pkg:"VOA v6.203.0",intro:"3e177fd9",introD:"2024-12-12",by:"dev (anónimo)",fix:"PR #1346 (3d47f9da)",fixBy:"dev (anónimo)",rel:"v6.203.0",conf:"alta",open:0,next:"Confirmado: 3e177fd9 priorizó labels.Confirmation sobre el mensaje configurado. Fix invierte precedencia + DOMPurify. Liberado."},
+{p:"REN",k:"REN-498",rep:"2026-05-08",src:"Jira",sev:"High",repo:"VeevartOnlineApps (Forms)",pkg:"VOA",intro:"—",introD:"",by:"umbrella nuevo wizard",fix:"Bug2→REN-502; otros UAT sin commit",fixBy:"",rel:"Not found",conf:"baja",open:1,next:"Umbrella multi-bug. Identificar PR(s) que arreglaron bugs 1/3/4 (links, imagen fondo, carga infinita) — con evidencia UAT pero sin referencia REN-498."},
+{p:"REN",k:"REN-496",rep:"2025-10-08",src:"SF (caso interno)",sev:"Critical",repo:"VeevartOnlineApps + AuctiferaDX",pkg:"Auctifera 2GP 8.220 / VOA backend",intro:"legacy (pre-2024)",introD:"",by:"ausencia de guard (owners pagos)",fix:"ADX 6d5483cf/82c2c5af + VOA b56f077e",fixBy:"dev (anónimo)",rel:"Not found (branch + beta/8.282/8.300)",conf:"media",open:0,gap:"Case 7 meses antes que Jira",next:"Defecto de idempotencia en creación de pago (registro duplicado). Reconciliar Jira 'Rechazado' vs fix construido. Detalle en Jira (redactado)."},
+{p:"REN",k:"REN-495",rep:"2026-05-05",src:"Jira",sev:"Critical",repo:"VeevartOnlineApps (checkout.lib.ts)",pkg:"VOA (en main, sin tag)",intro:"4792bc89",introD:"2026-04-24",by:"dev (anónimo)",fix:"PR #1296 (88f021f0)",fixBy:"dev (anónimo)",rel:"Not found (en main, verificar corte)",conf:"alta",open:0,next:"Regresión de validación captcha en el endpoint de pago (corregida). Detalle técnico en Jira (redactado)."},
+{p:"REN",k:"REN-494",rep:"2026-05-05",src:"Jira",sev:"Low",repo:"— (no es bug)",pkg:"n/a",intro:"—",introD:"",by:"",fix:"Issue de ambiente",fixBy:"",rel:"n/a",conf:"alta",open:0,next:"401 'Failed to load form types' = ambiente stage apagado (auto-shutdown), confirmado en comentarios. Excluir de métricas de bugs."},
+// PP
+{p:"PP",k:"PP-1398",rep:"2026-05-27",src:"Jira",sev:"High",repo:"AccountingReportingBridge",pkg:"svc npm · tag 0.0.3",intro:"9ed85ab",introD:"2026-05-01",by:"dev (anónimo)",fix:"7a255a05 (test 94a804d)",fixBy:"dev (anónimo)",rel:"0.0.3 (2026-06-01) = Accounting 1.3.1",conf:"alta",open:0,next:"Routing multi-driver (PP-982) aplicado a cargos no a reembolsos. Confirmar GL 1001 en reembolsos + validar mismo gap en Ticketing/Fundraising/Memberships."},
+{p:"PP",k:"PP-1314",rep:"2026-05-20",src:"Jira",sev:"High",repo:"OnlineAppFrontend (events-wizard)",pkg:"@events-wizard (sin fix)",intro:"9b0b49d2",introD:"2026-02-04",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin iniciar)",conf:"media",open:1,next:"Formatters con default USD (9b0b49d2/0a006b0b). Repo corregido: OnlineAppFrontend, no VeevartPayments. Hallar call-site de confirmación waitlist y verificar si pasa CAD."},
+{p:"PP",k:"PP-1292",rep:"2026-05-14",src:"Jira",sev:"Medium",repo:"AccountingReportingBridge",pkg:"svc npm · tag 0.0.2",intro:"68c0236",introD:"2026-03-20",by:"dev (anónimo)",fix:"PR #47 (80f7bd86)",fixBy:"dev (anónimo)",rel:"0.0.2 (2026-05-19)",conf:"alta",open:0,next:"Reconciliar: fixVersion 'Payments 1.4.0' (sin liberar) vs tag real 0.0.2 — fixVersion mal puesta para este bug de ARB."},
+{p:"PP",k:"PP-1257",rep:"2026-05-11",src:"Jira",sev:"Critical",repo:"POS",pkg:"POS · v2.19.3",intro:"— (lifecycle)",introD:"",by:"módulo clock-in",fix:"8357068f (PR #617) en v2.19.3",fixBy:"dev (anónimo)",rel:"v2.19.3 (2026-05-13)",conf:"alta",open:0,next:"Usar 8357068f (v2.19.3) como fix liberado, NO edcc64df (#616, en branch sin tag). Confirmar follow-up PP-1425 (cec5d9d4/ff886600) aún sin tag."},
+{p:"PP",k:"PP-1233",rep:"2026-04-27",src:"SF (caso interno)",sev:"High",repo:"AccountingReportingBridge",pkg:"svc npm",intro:"— (sin fix)",introD:"",by:"área cash-journal/PP-982",fix:"Sin fix (Jira Done sin commit)",fixBy:"",rel:"Not found",conf:"media",open:1,gap:"Case antes que Jira",next:"Resolver Jira-Done-sin-commit: ¿el routing por driver de PP-1398 (0.0.3) también arregló este dup de CSV cash-acct, o el fix falta/no está trackeado? Caso de soporte SF (2026-04-27)."},
+{p:"PP",k:"PP-1151",rep:"2026-05-05",src:"Jira",sev:"High",repo:"NFPFundraising",pkg:"VNFP 2GP 2.250.1",intro:"f895bd34",introD:"2026-03-03",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin iniciar)",conf:"media",open:1,next:"Coexistencia dual-mode (10-min + orquestador) desde PP-648 en OpportunityGeneralFundAssignmentBatch. Implementar guard de exclusión mutua en activación."},
+{p:"PP",k:"PP-1149",rep:"2026-05-05",src:"Jira",sev:"Medium",repo:"NFPFundraising",pkg:"VNFP 2GP · rel/2.284",intro:"— (fórmula managed)",introD:"",by:"Auctifera managed pkg",fix:"PR #2166 (b0907265)",fixBy:"dev (anónimo)",rel:"rel/2.284 (2026-06-02)",conf:"alta",open:0,next:"Residuo sub-centavo en fórmula Auctifera__Taxes__c (Fee=4.375). Fix redondea fee a 2 decimales. Fix en NFPFundraising (no AuctiferaDX). Confirmar ítems exentos sin línea de impuesto."},
+// FR
+{p:"FR",k:"FR-1411",rep:"2026-05-28",src:"Jira",sev:"Medium",repo:"NFPFundraising",pkg:"VNFP 2GP · rel/2.286",intro:"77ad8bfe (FR-637)",introD:"2026-02-20",by:"dev (anónimo)",fix:"PR #2165 (425d61b6)",fixBy:"dev (anónimo)",rel:"rel/2.286",conf:"alta",open:0,next:"DigitalCard.generateMembership recupera bucketRegion. Drift de AC: Jira pide us-east-1 hardcoded pero el fix usa región configurable (settings) — QA debe confirmar qué se envió."},
+{p:"FR",k:"FR-1388",rep:"2026-05-22",src:"Jira",sev:"High",repo:"NFPFundraising",pkg:"VNFP 2GP 2.250.1",intro:"5e7cefda",introD:"2025-06-03",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin fix)",conf:"media",open:1,next:"POSServicePurchaseV2 ~L560-590: en cancel→re-pay con contacto real, el OpportunityContactRole queda 'Anonymous'. Verificar que el OCR Member se actualice al nuevo Primary."},
+{p:"FR",k:"FR-1387",rep:"2026-05-22",src:"Jira",sev:"Low",repo:"VeevartOnlineApps + OnlineAppFrontend",pkg:"VOA 6.204.0 / OAF 1.33.1",intro:"— (CSS rich-text)",introD:"",by:"capa de render rich-text",fix:"—",fixBy:"",rel:"Not found (sin fix)",conf:"baja",open:1,next:"Itálica en encabezado lo envuelve en <em> que pierde el font-size. Inspeccionar serialización del editor (OAF) y CSS de render (VOA donation fund)."},
+{p:"FR",k:"FR-1353",rep:"2026-05-17",src:"Jira",sev:"Medium",repo:"VeevartOnlineApps (membership v3)",pkg:"VOA 6.204.0",intro:"507351da",introD:"2024-01-16",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin fix)",conf:"media",open:1,next:"Quitar window.scrollTo en JoinRenew.js:200 (y Gift.js). Agregar useEffect scroll-to-first-error (patrón Payment.js:217-226) en los 3 step components. Absorbe FR-1298 #3."},
+{p:"FR",k:"FR-1340",rep:"2026-05-14",src:"Jira",sev:"High",repo:"NFPFundraising",pkg:"VNFP 2GP 2.250.1",intro:"64704f30",introD:"2021-06-02",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (sin fix)",conf:"media",open:1,next:"ChargeItemTriggerHandler.cls:182 — paymentMethod null intermitente. La línea es vieja/estable (2021); la race es upstream (resolución de payment-method en creación async). Agregar null-guard + log."},
+{p:"FR",k:"FR-1339",rep:"2026-05-14",src:"Jira",sev:"Medium",repo:"OnlineAppFrontend + NFPFundraising",pkg:"OAF 1.33.1 / VNFP rel/2.282",intro:"— (gap de feature)",introD:"",by:"",fix:"#1003 (b497908) + #2152 (ff06da0)",fixBy:"dev (anónimo)",rel:"NFP rel/2.282; OAF sin tag",conf:"alta",open:0,next:"Mensajes de estado vacío (frontend) + labels de estado (backend). Confirmar release del fix OAF (solo en main). Precedencia: 'sin upgrades' gana sobre 'jerarquía requerida'."},
+// IM
+{p:"IM",k:"IM-797",rep:"2026-05-28",src:"Jira",sev:"High",repo:"VeevartAnalytics",pkg:"Not found (0.0.1, sin tag)",intro:"2f52caa3",introD:"2026-04-29",by:"dev (anónimo)",fix:"PR #30 (d8e05ef)",fixBy:"dev (anónimo)",rel:"Not found (deploy por main)",conf:"alta",open:0,next:"Regla de negocio de reembolsos aún abierta (Opción A/B/C). Verificar Shop_Income__c usando Auctifera__Total2__c (queries.ts L934-936)."},
+{p:"IM",k:"IM-791",rep:"2026-05-25",src:"Jira",sev:"Low",repo:"MigrationToolETL",pkg:"Not found (repo sin tags)",intro:"5cb8fa52",introD:"2026-03-25",by:"dev (anónimo)",fix:"PR #118 (1486b9d)",fixBy:"dev (anónimo)",rel:"Not found (main 06-02)",conf:"alta",open:0,next:"Limpieza de dead-code; sin impacto de datos. Confirmar filtro de status intacto en ticketing_only_event.sql."},
+{p:"IM",k:"IM-782",rep:"2026-05-22",src:"Jira",sev:"Low",repo:"MigrationToolETL",pkg:"Not found (repo sin tags)",intro:"befb54fc",introD:"2026-04-10",by:"dev (anónimo)",fix:"PR #115 (a540abf)",fixBy:"dev (anónimo)",rel:"Not found (main)",conf:"alta",open:0,next:"Limpieza dead-code/dup-query; sin impacto. Verificar que solo quede la copia exhibition-time-and-capacities/."},
+{p:"IM",k:"IM-774",rep:"2026-05-21",src:"Jira",sev:"High",repo:"MigrationToolETL + AuctiferaDX (trigger)",pkg:"Not found (repo sin tags)",intro:"604c9dd5 (no es causa raíz)",introD:"2026-03-17",by:"dev (anónimo)",fix:"SIN RESOLVER (on hold)",fixBy:"",rel:"n/a (sin fix)",conf:"media",open:1,next:"REVISADO: NO es duplicación SQL. Causa real = AuctiferaDX RentalEventManageResources.createRentalItemsForTicket crea Rental_Resources__c sin Implementation_External_ID__c → upsert no matchea. Decisión de producto pendiente. NO tocar rental_resource.sql."},
+{p:"IM",k:"IM-770",rep:"2026-05-21",src:"Jira",sev:"High",repo:"MigrationToolETL",pkg:"Not found (repo sin tags)",intro:"648b267",introD:"2026-04-15",by:"dev (anónimo)",fix:"PR #113 (73662f5)",fixBy:"dev (anónimo)",rel:"Not found (main 05-21)",conf:"alta",open:0,next:"Confirmado por blame: literal nvarchar '[ANONYMOUS_CONTACT]' (648b267, IM-539) colisiona con rama uniqueidentifier CONSTITUENTID (e8e3c66, IM-392). Fix castea GUID a NVARCHAR(36). Test de paridad 1547 filas cliente."},
+{p:"IM",k:"IM-766",rep:"2026-05-20",src:"Jira",sev:"High",repo:"VeevartAnalytics",pkg:"Not found (sin tag)",intro:"2f52caa3",introD:"2026-04-29",by:"dev (anónimo)",fix:"PR #25 (8b0ba99)",fixBy:"dev (anónimo)",rel:"Not found (main)",conf:"alta",open:0,next:"asl.json ResultPath:$ (Map reemplaza input) nace en IM-507; fix mueve resultados bajo path + payload compacto. Verificar batch grande (517 runs) sin call-stack overflow."},
+{p:"IM",k:"IM-762",rep:"2026-05-19",src:"Jira",sev:"High",repo:"MigrationToolETL",pkg:"Not found (repo sin tags)",intro:"784561dd",introD:"2026-03-30",by:"dev (anónimo)",fix:"PR #111 (6ad4b08)",fixBy:"dev (anónimo)",rel:"Not found (main 05-19)",conf:"alta",open:0,next:"CTEs Refunded* (784561d, IM-463) marcaban CUALQUIER reembolso como total; fix con ABS(SUM)>=ABS(MAX). Validar (ref. redactada) ($10 parcial sobre $65) no voltee Opp a Closed Lost."},
+{p:"IM",k:"IM-728",rep:"2026-05-14",src:"Jira",sev:"Medium",repo:"VeevartAnalytics",pkg:"Not found (sin tag)",intro:"2f52caa3",introD:"2026-04-29",by:"dev (anónimo)",fix:"PR #29 (ed58c86)",fixBy:"dev (anónimo)",rel:"Not found (main)",conf:"alta",open:0,next:"Default CurrencyIsoCode=USD (IM-507); fix deriva moneda de la Account. Verificar cliente (CAD) publica CAD."},
+{p:"IM",k:"IM-727",rep:"2026-05-14",src:"Jira",sev:"Medium",repo:"MigrationAppBackend + Frontend",pkg:"n/a (PRs abiertas)",intro:"— (repo no clonado)",introD:"",by:"Desconocido",fix:"PRs ABIERTAS #148 + #97",fixBy:"dev (anónimo)",rel:"n/a (sin merge)",conf:"media",open:1,next:"Ambas PRs agregan multipart on-demand signing para backup 35GB cliente. Sin Case SF; reporter interno. Clonar MigrationAppBackend para blame de la lógica previa."},
+{p:"IM",k:"IM-686",rep:"2026-05-06",src:"Jira",sev:"High",repo:"VeevartAnalytics",pkg:"Not found (sin tag)",intro:"2f52caa3",introD:"2026-04-29",by:"dev (anónimo)",fix:"PR #15 (ab3ff85)",fixBy:"dev (anónimo)",rel:"Not found (main)",conf:"alta",open:0,next:"Dos bugs (IM-507): (1) índice replay ON CONFLICT → migraciones 0007/0008; (2) groups_income usaba __createdDate → __eventDate. Verificar migraciones aplicadas."},
+// NOXSCRUM
+{p:"NOXSCRUM",k:"NOXSCRUM-1105",rep:"2026-05-15",src:"Jira",sev:"Medium",repo:"OnlineAppFrontend",pkg:"online-apps FE (galas)",intro:"605d92f6",introD:"2026-03-04",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (main)",conf:"media",open:1,next:"Skip-Registration acoplado a existencia de sección Policies & Disclaimers. Introducido con el flujo hold-ticket/skip (605d92f6)."},
+{p:"NOXSCRUM",k:"NOXSCRUM-1098",rep:"2026-05-14",src:"Jira",sev:"Medium",repo:"OnlineAppFrontend",pkg:"events-wizard lib",intro:"7e98ada4",introD:"2026-02-17",by:"dev (anónimo)",fix:"#991/#992 (595f1f01)",fixBy:"dev (anónimo)",rel:"main 2026-05-14 (sin tag)",conf:"alta",open:0,next:"useEffect en RevenueDetailsSection.tsx (7e98ada4) forzaba isOtherAmountEnabled=false sin montos sugeridos. Fix quita el disabling. DONE."},
+{p:"NOXSCRUM",k:"NOXSCRUM-1086",rep:"2026-05-12",src:"Jira",sev:"High",repo:"NFPFundraising (no AuctiferaDX)",pkg:"SF 2GP NFP",intro:"37930c9f",introD:"2023-06-15",by:"dev (anónimo)",fix:"sin fix (solo logging 2026-05-06)",fixBy:"",rel:"Not found (main)",conf:"media",open:1,next:"Null deref: NotificationManagerBatch.cls usa metadatas[0] (L76/82/90) sin guard de lista vacía. Repo correcto = NFPFundraising (la clase salió de AuctiferaDX en 2023)."},
+{p:"NOXSCRUM",k:"NOXSCRUM-1085",rep:"2025-08-06",src:"SF (caso interno)",sev:"Critical",repo:"AuctiferaDX",pkg:"SF 2GP Auctifera",intro:"998fc06b",introD:"2019-03-13",by:"dev (anónimo)",fix:"sin fix (Under Code Review)",fixBy:"",rel:"N/A (predata el tagging)",conf:"alta",open:1,gap:"Case 9 meses antes que Jira",next:"Defecto de integridad de estado de pago (condición de carrera, sin guard de estado terminal). Sin resolver. Detalle técnico y caso de soporte en Jira (redactado)."},
+{p:"NOXSCRUM",k:"NOXSCRUM-1080",rep:"2026-05-11",src:"Jira",sev:"Medium",repo:"VeevartOnlineApps + NFPFundraising",pkg:"VOA 6.194+",intro:"— (feature faltante)",introD:"",by:"owners embed (NOXSCRUM-821)",fix:"#1324 (cb527868); revert #1337",fixBy:"dev (anónimo)",rel:"VOA stage 6.194/6.196",conf:"alta",open:0,next:"Soporte de groups-route en runtime embed; override backend agregado y luego revertido (#1337). Estado final solo conserva el route embed. DONE."},
+{p:"NOXSCRUM",k:"NOXSCRUM-1079",rep:"2026-05-08",src:"Jira",sev:"Medium",repo:"OnlineAppFrontend",pkg:"galas app",intro:"605d92f6",introD:"2026-03-04",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (main)",conf:"media",open:1,next:"Confirmación de skip-registration en blanco — label i18n faltante. Distinto de 1105 (acople con Policies). Mismo feature (605d92f6)."},
+{p:"NOXSCRUM",k:"NOXSCRUM-1078",rep:"2026-05-08",src:"Jira",sev:"High",repo:"OnlineAppFrontend",pkg:"galas app",intro:"605d92f6",introD:"2026-03-04",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (main)",conf:"media",open:1,next:"Nav superior salta validación de campos requeridos + Policies (bypass de cumplimiento). Subido a High. Gatear top-nav según validez del paso."},
+{p:"NOXSCRUM",k:"NOXSCRUM-1070",rep:"2026-05-07",src:"Jira",sev:"Low",repo:"OnlineAppFrontend (embed)",pkg:"courses/embed",intro:"a3d15db1",introD:"2025-12-19",by:"dev (anónimo)",fix:"—",fixBy:"",rel:"Not found (main)",conf:"media",open:1,next:"Solo embed: falta ícono X de quitar en DiscountGiftCardSection.tsx (onRemoveCode desde a3d15db1). CSS/render condicional oculta el control. Cosmético."},
+{p:"NOXSCRUM",k:"NOXSCRUM-1050",rep:"2026-05-04",src:"Jira",sev:"Medium",repo:"NFPFundraising",pkg:"SF 2GP NFP · 2.285",intro:"— (estado de datos)",introD:"",by:"owners POSPurchaseTriggerHandler",fix:"PR #2146 (a376fcb5)",fixBy:"dev (anónimo)",rel:"prod 2.285",conf:"alta",open:0,next:"Adyen retry Reserved→Canceled→Sold dejaba Museum_Offer_Item__c cancelado → email sin exhibición. Fix difiere el receipt hasta después del update. DONE."},
+// TAMERS
+{p:"TAMERS",k:"TAMERS-780",rep:"2026-05-25",src:"Jira",sev:"High",repo:"AuctiferaDX",pkg:"Auctifera 2GP · rel/8.280 (falla)",intro:"31165a8a",introD:"2026-04-27",by:"dev (anónimo)",fix:"SIN RESOLVER",fixBy:"",rel:"regresión desde rel/8.255 (último verde rel/8.250)",conf:"media",open:1,next:"b8458788 es red herring (Kiosk SH-810). Causa real: editForceignore.sh (TAMERS-642) compila el CashierDrawerControlBatchTest.cls activo (tests TZ-frágiles 2023). Re-excluir o arreglar el doble TZ-shift."},
+{p:"TAMERS",k:"TAMERS-752",rep:"2026-05-20",src:"Jira",sev:"High",repo:"VeevartPackages",pkg:"npm @veevarts/* (redeem-input@1.0.3…)",intro:"cc01b551",introD:"2026-05-07",by:"dev (anónimo)",fix:"PR #160 (47bce7e6)",fixBy:"dev (anónimo)",rel:"tags npm por-lib",conf:"alta",open:0,next:"Libs privadas publicadas como public (cc01b55, PP-1205). Severidad = exposición de datos. Versiones públicas <72h deben pasarse a private manualmente (admin npm)."},
+{p:"TAMERS",k:"TAMERS-719",rep:"2026-05-14",src:"Jira",sev:"High",repo:"VeevartMultiActions",pkg:"GH action (v-tags)",intro:"1720da3",introD:"2026-04-29",by:"dev (anónimo)",fix:"PR #142 (606afbdb)",fixBy:"dev (anónimo)",rel:"v1.7.2",conf:"media",open:0,next:"Lower bound tomaba buildSha del paquete previo en vez del deploy ENV previo (desde la migración 1720da3). Fix camina la branch deploy/<env>."},
+{p:"TAMERS",k:"TAMERS-717",rep:"2026-05-13",src:"Jira",sev:"High",repo:"VeevartMultiActions",pkg:"GH action (v-tags)",intro:"01e8ba10",introD:"2026-05-05",by:"dev (anónimo)",fix:"PR #141 (ee99d5aa)",fixBy:"dev (anónimo)",rel:"v1.7.1",conf:"alta",open:0,next:"Confirmado: 01e8ba1 introdujo el loop hardcodeado 'for ((i=1))' (skip-index-0). Fix itera desde i=0 y salta el deploy actual por commitOid. Bug corto (05-05→05-13)."},
+{p:"TAMERS",k:"TAMERS-716",rep:"2026-05-13",src:"Jira",sev:"High",repo:"LambdaFunctions + VeevartFiles + AuctiferaDX",pkg:"multi (LF CDK · VFiles v3.x · ADX 2GP)",intro:"— (iniciativa de seguridad)",introD:"",by:"",fix:"LF 594c3728/f080a9b8; VFiles #67/#69; ADX #2388",fixBy:"dev (anónimo)",rel:"ADX rel/8.x; VFiles v3.12/3.13",conf:"alta",open:0,next:"Hardening de exposición de datos S3 (PEM/PCI) — completado. Detalle de implementación en Jira (redactado)."},
+{p:"TAMERS",k:"TAMERS-715",rep:"2026-05-13",src:"Jira",sev:"Medium",repo:"NFPFundraising (CI)",pkg:"workflow CI (sin paquete)",intro:"— (drift de ambiente)",introD:"",by:"",fix:"PR #2144 (e9ada82b)",fixBy:"dev (anónimo)",rel:"main (CI)",conf:"media",open:0,next:"Causa ambiental (Node viejo en runner vs regex Unicode del sf CLI nuevo). Fix agrega setup-node@v4 (Node 22). Sin commit introductor."},
+{p:"TAMERS",k:"TAMERS-706",rep:"2026-05-07",src:"Jira",sev:"Low",repo:"VeevartOnlineApps",pkg:"online-apps (6.204.0)",intro:"c00a9f2e",introD:"2026-04-29",by:"dev (anónimo)",fix:"PR #1304 (a2d8d495)",fixBy:"dev (anónimo)",rel:"v6.182.0",conf:"alta",open:0,next:"c00a9f2e dejó @veevarts/redeem-input en dependencies Y devDependencies. Fix quita la copia de dependencies. Limpieza menor, sin impacto runtime."}
+];
+
+const JIRA="https://veevart.atlassian.net/browse/";
+const sevLabel={Critical:"Crítica",High:"High",Medium:"Medium",Low:"Low"};
+const rows=document.getElementById('rows');
+let fProj="all",fSev="all",fQ="",fOnly="";
+
+function cell(v,cls){return v && v!=="—" ? `<span class="${cls||''}">${v}</span>` : '<span class="nf">—</span>';}
+function relCell(r){return /not found|n\/a|sin/i.test(r)?`<span class="nf">${r}</span>`:`<span style="color:var(--low)">${r}</span>`;}
+
+function render(){
+  rows.innerHTML="";let n=0;
+  for(const d of DATA){
+    if(fProj!=="all"&&d.p!==fProj)continue;
+    if(fSev!=="all"&&d.sev!==fSev)continue;
+    if(fOnly==="sf"&&!d.src.startsWith("SF"))continue;
+    if(fOnly==="open"&&!d.open)continue;
+    if(fQ){const hay=(d.k+" "+d.repo+" "+d.by+" "+d.intro+" "+d.fixBy+" "+d.next).toLowerCase();if(!hay.includes(fQ))continue;}
+    n++;
+    const isSf=d.src.startsWith("SF");
+    const flags=(d.open?'<span class="flag open">abierto</span>':'')+(!d.open&&d.fix&&d.fix!=="—"&&!/sin fix|sin resolver|issue de ambiente/i.test(d.fix)?'<span class="flag fix">fix</span>':'');
+    const repDate=`${d.rep}<br><span class="src ${isSf?'sf':'jira'}">${d.src}</span>${d.gap?`<span class="gap">▲ ${d.gap}</span>`:''}`;
+    const introC=`${cell(d.intro,'sha')} ${d.introD?`<span class="date">${d.introD}</span>`:''}<span class="dev">${d.by||'—'}</span>`;
+    const fixC=`${cell(d.fix)}${d.fixBy?`<span class="dev">${d.fixBy}</span>`:''}`;
+    rows.insertAdjacentHTML('beforeend',
+      `<tr class="main ${isSf?'sfrow':''}" data-k="${d.k}">
+        <td class="key"><a href="${JIRA}${d.k}" target="_blank" onclick="event.stopPropagation()">${d.k}</a>${flags}</td>
+        <td>${repDate}</td>
+        <td><span class="sev ${d.sev}">${sevLabel[d.sev]}</span></td>
+        <td><span class="repo">${d.repo}</span><span class="pkg">${d.pkg}</span></td>
+        <td>${introC}</td>
+        <td>${fixC}</td>
+        <td>${relCell(d.rel)}</td>
+        <td><span class="conf ${d.conf}">${d.conf}</span></td>
+      </tr>
+      <tr class="det hidden" data-det="${d.k}"><td colspan="8"><b>Siguiente verificación:</b> <span class="next">${d.next}</span></td></tr>`);
+  }
+  document.getElementById('count').textContent=n+" de "+DATA.length+" bugs";
+  document.querySelectorAll('tr.main').forEach(tr=>tr.addEventListener('click',()=>{
+    const det=document.querySelector(`tr[data-det="${tr.dataset.k}"]`);if(det)det.classList.toggle('hidden');
+  }));
+}
+document.querySelectorAll('.chip[data-proj]').forEach(ch=>ch.addEventListener('click',()=>{
+  document.querySelectorAll('.chip[data-proj]').forEach(c=>c.classList.remove('on'));ch.classList.add('on');fProj=ch.dataset.proj;render();}));
+document.querySelectorAll('.chip[data-only]').forEach(ch=>ch.addEventListener('click',()=>{
+  const v=ch.dataset.only;if(fOnly===v){fOnly="";ch.classList.remove('on');}else{document.querySelectorAll('.chip[data-only]').forEach(c=>c.classList.remove('on'));ch.classList.add('on');fOnly=v;}render();}));
+document.getElementById('sev').addEventListener('change',e=>{fSev=e.target.value;render();});
+document.getElementById('q').addEventListener('input',e=>{fQ=e.target.value.trim().toLowerCase();render();});
+render();
+</script>
+</body>
+</html>
